@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار فضل الوضوء والصلاة في تكفير الذنوب 🕋</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { font-family: 'Cairo', sans-serif; background: linear-gradient(135deg,#667eea,#764ba2); min-height:100vh; display:flex; justify-content:center; align-items:center; overflow:hidden;}
+.game-container {max-width:600px; width:90%; background:rgba(255,255,255,0.95); backdrop-filter:blur(10px); border-radius:1.5rem; padding:2rem; text-align:center; position:relative;}
+#question {font-size:1.3rem; font-weight:bold; margin-bottom:1rem;}
+.option {display:block; padding:0.5rem 1rem; margin:0.5rem 0; border-radius:0.5rem; cursor:pointer; background:#f0f0f0; transition:0.2s;}
+.option.correct {background:#4ade80; color:white;}
+.option.wrong {background:#f87171; color:white;}
+#timer {height:10px; width:100%; background:#ddd; border-radius:5px; overflow:hidden; margin-bottom:1rem;}
+#timer-bar {height:10px; width:100%; background:#6366f1; transition:width 0.1s linear;}
+#score-display {margin-top:1rem; font-weight:bold;}
+button {padding:0.5rem 1rem; border:none; border-radius:0.5rem; background:#6366f1; color:white; font-weight:600; margin-top:1rem; cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="game-container">
+<h1 class="text-2xl font-bold mb-4">اختبار فضل الوضوء والصلاة في تكفير الذنوب 🕋</h1>
+<div id="question">السؤال سيظهر هنا</div>
+<div id="options"></div>
+<div id="timer"><div id="timer-bar"></div></div>
+<div id="score-display">النقاط: 0</div>
+<button id="restart" style="display:none;">إعادة اللعبة</button>
+</div>
+
+<script>
+// مجموعة الأسئلة (30 سؤال)
+const questionsPool = [
+{q:"ما فضل الوضوء على الذنوب الصغائر؟", options:["يمحو كل الذنوب الكبيرة","يخرج كل خطيئة صغيرة مع الماء","لا تأثير له"], answer:1},
+{q:"ماذا يغسل المؤمن أثناء الوضوء؟", options:["الوجه واليدين والقدمين","اليدين فقط","القدمين فقط"], answer:0},
+{q:"ما الذي يخرج مع الماء عند غسل الوجه؟", options:["كل خطيئة نظر إليها بعينه","كل الحسنات","الذنوب الكبرى فقط"], answer:0},
+{q:"ماذا يرفع الصلاة للمؤمن؟", options:["الدرجات عند الله","الثقل على القلب","الذنوب الكبيرة فقط"], answer:0},
+{q:"ما عدد الصلوات التي تكفر ما بينهن إذا اجتنبت الكبائر؟", options:["صلاة واحدة","الصلوات الخمس","صلاة الجمعة فقط"], answer:1},
+{q:"من راوٍ الحديث عن فضل الوضوء؟", options:["أبو هريرة رضي الله عنه","أنس بن مالك رضي الله عنه","عمر بن الخطاب"], answer:0},
+{q:"ماذا يحصل للمتوضئ بعد الوضوء؟", options:["يصبح نقياً من الذنوب الصغائر","يصبح معصوماً من الكبائر","لا شيء"], answer:0},
+{q:"لماذا قال النبي ﷺ إن الصلاة تكفر ما بين الجمعة إلى الجمعة؟", options:["لتكرار العبادة","لتنظيف الروح والقلب","لزيادة الوقت في المسجد"], answer:1},
+{q:"ما أثر الوضوء على البدن؟", options:["تطهير الحسي","زيادة الوزن","رفع الصوت"], answer:0},
+{q:"ما أثر الوضوء على الروح؟", options:["تطهير المعنوي","تعب نفسي","لا شيء"], answer:0},
+{q:"كيف يساعد الوضوء في تكفير الذنوب؟", options:["يغسل الذنوب من الأعضاء بالماء","يجعل الذنوب أكبر","يزيد الذنوب"], answer:0},
+{q:"ماذا يحدث عند غسل اليدين أثناء الوضوء؟", options:["تخرج كل خطيئة ارتكبت باليد","تزيد الذنوب","تختفي الحسنات"], answer:0},
+{q:"ما سبب رفع الدرجات عند أداء الوضوء والصلاة؟", options:["طاعة الله وزيادة الحسنات","لإظهار القوة","للحصول على المال"], answer:0},
+{q:"كيف تشجع المكفرات على الاستمرار في الطاعات؟", options:["لأنها تكفر الذنوب وتشجع على العبادة","لأنها صعبة","لا تشجع"], answer:0},
+{q:"ما الذي يعزز روحانيات المؤمن؟", options:["معرفة المكفرات المتنوعة","ممارسة الألعاب","تناول الطعام"], answer:0},
+{q:"ماذا يحصل عند حضور صلاة الجمعة؟", options:["تكفير الصغائر من الأسبوع السابق","لا شيء","يضاعف المال"], answer:0},
+{q:"كيف يعامل الوضوء الصلاة الإنسان حسياً؟", options:["تنظيف البدن","زيادة الذنوب","رفع الضغط"], answer:0},
+{q:"كيف يعامل الوضوء الصلاة الإنسان معنوياً؟", options:["بتكفير السيئات والخشوع","يزيد الغضب","لا شيء"], answer:0},
+{q:"ما نتيجة التوبة النصوح؟", options:["تبدل السيئات حسنات","زيادة السيئات","تضاعف الذنوب"], answer:0},
+{q:"كيف يساعد الابتلاء في تكفير الذنوب؟", options:["يعلم الصبر ويكفر الذنوب","يزيد المشاكل","لا يهم"], answer:0},
+{q:"ما فوائد الصيام والصدقة في التكفير؟", options:["مكفرات للذنوب","تزيد الذنوب","لا فائدة"], answer:0},
+{q:"كيف يعوض المسلم حسناته عن السيئات؟", options:["كل عمل صالح يكفر الذنوب","لا علاقة","يزيد الذنوب"], answer:0},
+{q:"متى تظهر مكفرات الأعمال الصالحة؟", options:["دائماً عند العمل الصالح","بعد الموت فقط","لا تظهر أبداً"], answer:0},
+{q:"كيف يعرف المؤمن بالبياض والنور يوم القيامة؟", options:["من أعضاء الوضوء","من المال فقط","من الطعام"], answer:0},
+{q:"ماذا يحصل للمتوضئ من تكفير السيئات؟", options:["يكفر الذنوب الصغائر","يزيد الذنوب","لا شيء"], answer:0},
+{q:"كيف يمكن للمسلم رفع درجاته؟", options:["بالوضوء والصلاة والصدقة","باللعب فقط","بالأكل والشرب"], answer:0},
+{q:"ما أثر العبادة الصحيحة على القلب؟", options:["طهارة ونقاء","غضب وتعكير","تعب"], answer:0},
+{q:"ما الذي يجعل المسلم في حالة مستمرة من الكسب والارتقاء؟", options:["المكفرات المتنوعة من أعمال صالحة","المكاسب المادية","لا شيء"], answer:0},
+{q:"كيف يحفز المسلم على التمسك بالعبادات؟", options:["معرفة فضل المكفرات","تناول الطعام","اللعب"], answer:0},
+{q:"ما الذي يجب أن يحتسبه المتوضئ؟", options:["كل وضوء يغفر له خطاياه","المال فقط","اللعب فقط"], answer:0}
+];
+
+// اختيار 10 أسئلة عشوائية
+function getRandomQuestions(pool, num=10){
+    let copy = [...pool];
+    let selected = [];
+    for(let i=0;i<num;i++){
+        const idx = Math.floor(Math.random()*copy.length);
+        selected.push(copy[idx]);
+        copy.splice(idx,1);
+    }
+    return selected;
+}
+
+// اللعبة
+let questions = getRandomQuestions(questionsPool);
+let currentQ = 0;
+let score = 0;
+const questionEl = document.getElementById('question');
+const optionsEl = document.getElementById('options');
+const scoreDisplay = document.getElementById('score-display');
+const restartBtn = document.getElementById('restart');
+const timerBar = document.getElementById('timer-bar');
+let timerInterval;
+let timeLeft = 10;
+
+function showQuestion(){
+    if(currentQ>=questions.length){
+        endGame();
+        return;
+    }
+    const q = questions[currentQ];
+    questionEl.textContent = q.q;
+    optionsEl.innerHTML='';
+    q.options.forEach((opt,i)=>{
+        const btn = document.createElement('div');
+        btn.className='option';
+        btn.textContent=opt;
+        btn.onclick = ()=>{
+            clearInterval(timerInterval); // توقف المؤقت فور الإجابة
+            if(i===q.answer){ btn.classList.add('correct'); score++; }
+            else{ btn.classList.add('wrong'); }
+            scoreDisplay.textContent='النقاط: '+score;
+            setTimeout(()=>{ currentQ++; timeLeft=10; showQuestion(); }, 500);
+        }
+        optionsEl.appendChild(btn);
+    });
+    startTimer();
+}
+
+function startTimer(){
+    timerBar.style.width='100%';
+    clearInterval(timerInterval);
+    timeLeft=10;
+    timerInterval=setInterval(()=>{
+        timeLeft-=0.1;
+        timerBar.style.width=(timeLeft/10*100)+'%';
+        if(timeLeft<=0){
+            clearInterval(timerInterval); // توقف المؤقت عند انتهاء الوقت
+            currentQ++;
+            showQuestion();
+        }
+    },100);
+}
+
+function endGame(){
+    clearInterval(timerInterval);
+    questionEl.textContent='انتهت اللعبة!';
+    optionsEl.innerHTML='';
+    restartBtn.style.display='block';
+}
+
+restartBtn.onclick=()=>{
+    questions = getRandomQuestions(questionsPool);
+    currentQ=0;
+    score=0;
+    scoreDisplay.textContent='النقاط: 0';
+    restartBtn.style.display='none';
+    showQuestion();
+}
+
+showQuestion();
+</script>
+</body>
+</html>
